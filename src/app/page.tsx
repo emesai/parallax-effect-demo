@@ -1,103 +1,139 @@
-import Image from "next/image";
+"use client";
+import { useEffect, useRef } from "react";
+
+interface CardData {
+  image: string;
+  title: string;
+  description: string;
+}
+
+const cards: CardData[] = [
+  {
+    image: "https://picsum.photos/id/1015/600/396",
+    title: "Mountain Adventure",
+    description:
+      "Experience breathtaking views and serene landscapes on your next getaway.",
+  },
+  {
+    image: "https://picsum.photos/id/1025/600/396",
+    title: "Ocean Breeze",
+    description:
+      "Relax by the shore with the sound of waves and the scent of saltwater air.",
+  },
+  {
+    image: "https://picsum.photos/id/1040/600/396",
+    title: "Forest Retreat",
+    description: "Reconnect with nature in a peaceful woodland escape.",
+  },
+  {
+    image: "https://picsum.photos/id/1050/600/396",
+    title: "Desert Journey",
+    description: "Explore the vast and mystical beauty of golden sand dunes.",
+  },
+  {
+    image: "https://picsum.photos/id/1062/600/396",
+    title: "City Lights",
+    description:
+      "Discover the vibrant nightlife and iconic skylines of bustling cities.",
+  },
+  {
+    image: "https://picsum.photos/id/1074/600/396",
+    title: "Winter Wonderland",
+    description:
+      "Enjoy the crisp air and snowy landscapes in a magical winter escape.",
+  },
+  {
+    image: "https://picsum.photos/id/1084/600/396",
+    title: "Countryside Charm",
+    description:
+      "Experience the warmth of small-town life and scenic farmland.",
+  },
+  {
+    image: "https://picsum.photos/id/109/600/396",
+    title: "Tropical Paradise",
+    description: "Escape to palm-fringed beaches and crystal-clear waters.",
+  },
+  {
+    image: "https://picsum.photos/id/110/600/396",
+    title: "Lakeside Serenity",
+    description: "Relax by the calm waters with stunning mountain backdrops.",
+  },
+  {
+    image: "https://picsum.photos/id/111/600/396",
+    title: "Cultural Heritage",
+    description: "Immerse yourself in rich traditions and historical wonders.",
+  },
+];
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+  useEffect(() => {
+    const speed = 0.1;
+
+    const handleScroll = () => {
+      const screenMiddle = window.innerHeight / 2;
+
+      cardRefs.current.forEach((card, index) => {
+        const img = imgRefs.current[index];
+        if (!card || !img) return;
+
+        const rect = card.getBoundingClientRect();
+        const cardMiddle = rect.top + rect.height / 2;
+        const distanceFromCenter = cardMiddle - screenMiddle;
+        const offsetY = -distanceFromCenter * speed;
+
+        img.style.transform = `translateY(${offsetY}px)`;
+      });
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <div className="max-w-5xl mx-auto py-12 space-y-12">
+      {/* Title */}
+      <h1 className="text-4xl font-bold text-center mb-12">
+        Parallax Effect Demo
+      </h1>
+
+      {cards.map((card, index) => (
+        <div
+          key={index}
+          ref={(el: HTMLDivElement | null) => {
+            cardRefs.current[index] = el;
+          }}
+          className={`flex flex-col md:flex-row ${
+            index % 2 === 1 ? "md:flex-row-reverse" : ""
+          } bg-white shadow-lg rounded-lg overflow-hidden`}
+        >
+          {/* Image column */}
+          <div className="md:w-1/2 relative overflow-hidden h-[300px]">
+            <img
+              ref={(el: HTMLImageElement | null) => {
+                imgRefs.current[index] = el;
+              }}
+              src={card.image}
+              alt={card.title}
+              className="w-full h-[396px] object-cover will-change-transform absolute"
+              style={{
+                transition: "transform 0.1s linear",
+                inset: "-48px 0",
+              }}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          </div>
+
+          {/* Text column */}
+          <div className="md:w-1/2 p-6 flex flex-col justify-center">
+            <h2 className="text-2xl font-bold mb-2">{card.title}</h2>
+            <p className="text-gray-600">{card.description}</p>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      ))}
     </div>
   );
 }
